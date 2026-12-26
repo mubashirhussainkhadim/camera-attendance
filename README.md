@@ -53,3 +53,16 @@ If the built-in camera opens instead of the Logitech, pick the other device in
 - **Privacy**: face embeddings and snapshots stay in `data/`. With anti-spoofing on, one snapshot per check-in is sent to NVIDIA. The assistant sends names and attendance records. Turn either off if that is not acceptable, and tell the people you enrol.
 - **Access**: the dashboard has no login and listens on `127.0.0.1` only. Do not change `HOST` to expose it on a network without adding authentication.
 - **Accuracy**: raise the match threshold in Settings if people are confused with each other; lower it if enrolled people show as Unknown. Good, even lighting matters most.
+
+## My services
+
+I'm **Mubashir Hussain**, a forward deployed engineer in Lahore, working remotely with businesses worldwide. I build:
+
+- **AI agents and chatbots** that answer customers, quote jobs and book appointments from your real data, with a person approving anything sensitive
+- **WhatsApp Business API** setups: shared inbox, approved templates and an AI assistant
+- **MCP servers and connectors**, so Claude, ChatGPT and other assistants can use your data safely
+- **API and CRM/ERP integrations**, so data moves between your systems by itself
+- **AI workflow automation** for documents, follow-ups and lead routing
+- **Custom web apps**: booking systems, dashboards, customer portals and business websites
+
+[Book a free call](https://mubashirhussain.com/book) · [Services and prices](https://mubashirhussain.com/services) · [Work](https://mubashirhussain.com/projects) · [hello@mubashirhussain.com](mailto:hello@mubashirhussain.com)
