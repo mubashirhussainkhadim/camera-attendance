@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera Attendance</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <strong>Camera Attendance</strong>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="live" aria-selected="true">Live</button>
+    <button role="tab" data-tab="people" aria-selected="false">People</button>
+    <button role="tab" data-tab="records" aria-selected="false">Records</button>
+    <button role="tab" data-tab="assistant" aria-selected="false">Assistant</button>
+    <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+  </nav>
+  <div class="pills">
+    <span class="pill" id="pill-cam">Camera</span>
+    <span class="pill" id="pill-nim">NIM</span>
+    <span class="clock" id="clock"></span>
+  </div>
+</header>
+
+<main>
+  <!-- LIVE -->
+  <section id="tab-live" class="panel">
+    <div class="live-grid">
+      <div class="card video-card">
+        <img id="video" alt="Live camera feed with recognised faces outlined">
+        <div class="video-foot">
+          <span id="fps">0 fps</span>
+          <span id="in-view">Nobody in view</span>
+        </div>
+      </div>
+      <div class="side">
+        <div class="stats">
+          <div class="stat"><span class="num" id="s-present">0</span><span class="lbl">Present</span></div>
+          <div class="stat late"><span class="num" id="s-late">0</span><span class="lbl">Late</span></div>
+          <div class="stat absent"><span class="num" id="s-absent">0</span><span class="lbl">Absent</span></div>
+          <div class="stat total"><span class="num" id="s-total">0</span><span class="lbl">Enrolled</span></div>
+        </div>
+        <div class="card">
+          <h2>Today</h2>
+          <div class="scroll" id="today-list"><p class="muted">No one has checked in yet.</p></div>
+        </div>
+        <div class="card">
+          <h2>Activity</h2>
+          <div class="scroll" id="events"><p class="muted">Nothing yet.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PEOPLE -->
+  <section id="tab-people" class="panel" hidden>
+    <div class="bar">
+      <h1>People</h1>
+      <input type="search" id="people-search" placeholder="Search name, ID or department" aria-label="Search people">
+      <button class="primary" id="btn-add-person">Add person</button>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th></th><th>Name</th><th>ID code</th><th>Department</th><th>Role</th><th>Face samples</th><th>Active</th><th></th></tr></thead>
+        <tbody id="people-body"></tbody>
+      </table>
+      <p class="muted empty" id="people-empty" hidden>No people yet. Add someone, then enrol their face.</p>
+    </div>
+  </section>
+
+  <!-- RECORDS -->
+  <section id="tab-records" class="panel" hidden>
+    <div class="bar">
+      <h1>Records</h1>
+      <label>Day <input type="date" id="rec-day"></label>
+      <span class="spacer"></span>
+      <label>From <input type="date" id="exp-start"></label>
+      <label>To <input type="date" id="exp-end"></label>
+      <button id="btn-export">Export CSV</button>
+    </div>
+    <div class="card">
+      <h2>Last 14 days</h2>
+      <div class="chart" id="chart" role="img" aria-label="Present, late and absent counts for the last 14 days"></div>
+      <div class="legend"><span><i class="sw present"></i>Present</span><span><i class="sw late"></i>Late</span><span><i class="sw absent"></i>Absent</span></div>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>ID code</th><th>Department</th><th>Status</th><th>In</th><th>Out</th><th>Hours</th><th>Match</th><th>Liveness / note</th><th></th></tr></thead>
+        <tbody id="rec-body"></tbody>
+      </table>
+      <p class="muted empty" id="rec-empty" hidden>No people enrolled.</p>
+    </div>
+  </section>
+
+  <!-- ASSISTANT -->
+  <section id="tab-assistant" class="panel" hidden>
+    <div class="bar"><h1>Assistant</h1><span class="muted" id="nim-line"></span></div>
+    <div class="card">
+      <p class="muted">Ask about the last 30 days of attendance. Names and records are sent to the NVIDIA NIM API to answer.</p>
+      <div class="chips" id="chips">
+        <button>Summarise today's attendance</button>
+        <button>Who was late this week?</button>
+        <button>Who has been absent most in the last 30 days?</button>
+        <button>Who usually arrives first?</button>
+      </div>
+      <form id="ask-form" class="ask">
+        <input id="ask-input" maxlength="1000" required placeholder="e.g. How many days was Ali late this month?" aria-label="Question">
+        <button class="primary" id="ask-btn">Ask</button>
+      </form>
+      <div id="chat" class="chat"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="panel" hidden>
+    <div class="bar"><h1>Settings</h1></div>
+    <div class="settings-grid">
+      <form class="card form" id="settings-form">
+        <h2>Attendance rules</h2>
+        <label>Work starts <input type="time" name="work_start" required></label>
+        <label>Late after <input type="time" name="late_after" required></label>
+        <label>Minutes before a sighting counts as check-out
+          <input type="number" name="checkout_gap_min" min="0" max="1440" required></label>
+        <h2>Recognition</h2>
+        <label>Match threshold (0.30 loose – 0.90 strict)
+          <input type="number" name="match_threshold" min="0.3" max="0.9" step="0.01" required></label>
+        <label>Consecutive frames to confirm
+          <input type="number" name="confirm_frames" min="1" max="30" required></label>
+        <h2>Anti-spoofing (NVIDIA NIM)</h2>
+        <label class="check"><input type="checkbox" name="liveness_enabled"> Check each check-in for photos and screens</label>
+        <label class="check"><input type="checkbox" name="liveness_fail_open"> Still mark attendance if NIM cannot be reached</label>
+        <div class="row"><button class="primary">Save settings</button><span class="muted" id="settings-msg"></span></div>
+      </form>
+      <div>
+        <div class="card form">
+          <h2>Camera</h2>
+          <label>Device <select id="camera-select"><option>Searching…</option></select></label>
+          <div class="row"><button id="btn-camera">Use this camera</button><button id="btn-rescan">Rescan</button><span class="muted" id="camera-msg"></span></div>
+        </div>
+        <div class="card form">
+          <h2>NVIDIA NIM connection</h2>
+          <dl id="nim-detail" class="kv"></dl>
+          <div class="row"><button id="btn-nim-test">Test connection</button></div>
+          <p class="muted">The key is read from the <code>.env</code> file when the app starts. Restart after changing it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- dialogs -->
+<dialog id="dlg-person">
+  <form method="dialog" id="person-form" class="form">
+    <h2 id="person-title">Add person</h2>
+    <label>Full name <input name="name" required maxlength="120" autocomplete="off"></label>
+    <label>ID code <input name="code" required maxlength="40" autocomplete="off" placeholder="e.g. EMP-001"></label>
+    <label>Department <input name="department" maxlength="80" autocomplete="off"></label>
+    <label>Role <input name="role" maxlength="80" autocomplete="off"></label>
+    <p class="error" id="person-error" role="alert"></p>
+    <div class="row end"><button type="button" data-close>Cancel</button><button class="primary" value="save">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-enroll">
+  <div class="form">
+    <h2>Enrol face: <span id="enroll-name"></span></h2>
+    <img id="enroll-video" alt="Live camera preview">
+    <p class="muted">Only this person should be in view. Look at the camera and turn your head slightly while 5 samples are taken.</p>
+    <label class="check"><input type="checkbox" id="enroll-replace"> Replace existing samples</label>
+    <p class="error" id="enroll-error" role="alert"></p>
+    <p class="ok" id="enroll-ok" role="status"></p>
+    <div class="row end">
+      <label class="filebtn">Upload photo instead<input type="file" id="enroll-file" accept="image/*" hidden></label>
+      <button type="button" data-close>Close</button>
+      <button class="primary" id="btn-capture">Capture from camera</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-record">
+  <form method="dialog" id="record-form" class="form">
+    <h2>Edit record: <span id="record-name"></span></h2>
+    <label>Status <select name="status"><option value="present">Present</option><option value="late">Late</option><option value="leave">On leave</option></select></label>
+    <label>Check in <input type="time" name="check_in"></label>
+    <label>Check out <input type="time" name="check_out"></label>
+    <label>Note <input name="note" maxlength="200" autocomplete="off"></label>
+    <p class="error" id="record-error" role="alert"></p>
+    <div class="row end"><button type="button" id="record-delete" class="danger">Clear record</button><button type="button" data-close>Cancel</button><button class="primary">Save</button></div>
+  </form>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
